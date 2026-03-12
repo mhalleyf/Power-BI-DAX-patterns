@@ -1,0 +1,32 @@
+-- =============================================================================
+-- Rolling Blood Donation Count (3-Week Window)
+-- =============================================================================
+-- Returns the total number of blood donations recorded in the 3-week period
+-- ending on (and including) the last date visible in the current filter context.
+--
+-- Assumes a data model with:
+--   Donations      - fact table with one row per donation event
+--   Donations[DonationDate] - date of the donation (Date type)
+--   Calendar       - standard date dimension table
+--   Calendar[Date] - the date key (Date type)
+--
+-- The Calendar table must be marked as a Date Table, and there must be an
+-- active relationship between Calendar[Date] and Donations[DonationDate].
+-- =============================================================================
+
+Rolling Donation Count 3W =
+VAR LastVisibleDate =
+    MAX ( Calendar[Date] )
+
+VAR WindowStartDate =
+    LastVisibleDate - 20   -- 21-day window: today minus 20 days = 21 days inclusive
+
+VAR Result =
+    CALCULATE (
+        COUNTROWS ( Donations ),
+        Calendar[Date] >= WindowStartDate
+            && Calendar[Date] <= LastVisibleDate
+    )
+
+RETURN
+    Result
